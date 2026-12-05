@@ -1,4 +1,4 @@
-// src/features/products/api/products.api.ts
+
 import { API_CONFIG } from '@/config/constants';
 import type {
   CreateProductPayload,
@@ -23,33 +23,43 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
         errorMessage = errorData.message;
       }
     } catch {
-      errorMessage = `Request failed with status ${response.status}`;
+      throw new Error(errorMessage);
     }
-
-    throw new Error(errorMessage);
   }
 
   return (await response.json()) as T;
 }
 
-function buildProductsEndpoint(params: GetProductsParams): string {
-  const limit = params.pageSize;
-  const skip = (params.page - 1) * params.pageSize;
-
+function buildProductsEndpointPath(params: GetProductsParams): string {
+ 
   switch (params.mode) {
     case 'search': {
-      const encodedQuery = encodeURIComponent(params.searchQuery.trim());
-      return `${API_CONFIG.BASE_URL}/products/search?q=${encodedQuery}&limit=${limit}&skip=${skip}`;
+      return '/products/search'
     }
     case 'category': {
-      const encodedSlug = encodeURIComponent(params.categorySlug.trim());
-      return `${API_CONFIG.BASE_URL}/products/category/${encodedSlug}?limit=${limit}&skip=${skip}`;
+     
+      return '/products/category'   
     }
     case 'all':
     default: {
-      return `${API_CONFIG.BASE_URL}/products?limit=${limit}&skip=${skip}`;
+      return '/products'
     }
   }
+}
+
+function buildProductsEndpoint(params: GetProductsParams): string {
+  const path = buildProductsEndpointPath(params);
+  const skip = (params.page -1)* params.pageSize
+
+  const searchParams = new URLSearchParams({
+    limit: String(params.pageSize),
+    skip: String(skip),
+  })
+
+  if (params.mode === 'search') {
+    searchParams.set('q', params.searchQuery.trim());
+  }
+     return`${API_CONFIG.BASE_URL}${path}?${searchParams.toString()}`
 }
 
 export async function getProducts(

@@ -2,16 +2,13 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
-  ChevronDown,
   Menu,
   User,
 } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+
 import {
   Sheet,
   SheetContent,
@@ -126,31 +123,18 @@ export default function Navbar() {
         </div>
 
         {/*  User Profile Dropdown */}
-        <div className="flex items-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger 
-              render={
-                  <Button
-                    variant="ghost"
-                    className="flex items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600"
-                    aria-label="User profile menu"
-                  />
-                } >
+        <div className="flex items-center gap-2">
               
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 border border-slate-200 text-slate-600">
+            <Avatar className="h-8 w-8 border border-slate-200">
+                <AvatarFallback className="bg-blue-50 text-xs font-semibold text-blue-700">
                   <User className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="hidden sm:inline-block font-medium text-slate-800">
+                </AvatarFallback>
+            </Avatar>
+            <span className="hidden sm:inline-block font-medium text-slate-800">
                   Admin
-                </span>
-                <ChevronDown
-                  className="h-4 w-4 text-slate-500"
-                  aria-hidden="true"
-                />
-              
-            </DropdownMenuTrigger>
-
-          </DropdownMenu>
+            </span>
+                
+            
         </div>
       </div>
     </header>

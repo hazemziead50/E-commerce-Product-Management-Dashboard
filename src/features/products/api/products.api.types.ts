@@ -1,19 +1,21 @@
 
-/* DummyJSON API Types */
-export interface Product {
-  readonly id: number;
+interface BaseProduct {
   readonly title: string;
   readonly description: string;
   readonly category: string;
   readonly price: number;
   readonly discountPercentage: number;
-  readonly rating: number;
   readonly stock: number;
+  readonly thumbnail: string;
+  readonly images: readonly string[];
+}
+/* DummyJSON API Types */
+export interface Product extends BaseProduct {
+  readonly id: number;
+  readonly rating: number;
   readonly brand?: string;
   readonly sku?: string;
   readonly availabilityStatus?: string;
-  readonly thumbnail: string;
-  readonly images: readonly string[];
 }
 
 /*Pagination */
@@ -45,19 +47,10 @@ export type ProductsFilterMode =
 };
 
 /* Creat new products */
-export interface CreateProductPayload {
-  readonly title: string;
-  readonly description: string;
-  readonly category: string;
+export interface CreateProductPayload extends BaseProduct {
   readonly brand: string;
-  readonly price: number;
-  readonly discountPercentage: number;
-  readonly stock: number;
   readonly sku: string;
-  readonly thumbnail: string;
-  readonly images: readonly string[];
 }
-
 /* Update products */
 export type UpdateProductPayload = Partial<CreateProductPayload>;
 

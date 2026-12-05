@@ -2,15 +2,15 @@
 import { useEffect, useRef } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { AlertCircle, ImagePlus, Loader2, RotateCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import type { ProductCategoryOption } from '../api/products.api.types';
+import type { ProductCategoryOption } from '../api/products.api.types'
+import {DEFAULT_PRODUCT_FORM_VALUES} from '@/features/products/forms/product.form.defaults'
 import {
-  DEFAULT_PRODUCT_FORM_VALUES,
   type ProductFormInput,
   type ProductFormValues,
 } from '../forms/product.form.types';
@@ -21,6 +21,8 @@ interface ProductFormProps {
   resetKey?: string | number;
   categories: readonly ProductCategoryOption[];
   isLoadingCategories?: boolean;
+ isCategoriesError: boolean;
+  onRetryCategories: () => void;
   onSubmit: (values: ProductFormValues) => void | Promise<void>;
   onCancel: () => void;
   isSubmitting: boolean;
@@ -32,6 +34,8 @@ export function ProductForm({
   resetKey = 'create',
   categories,
   isLoadingCategories = false,
+  isCategoriesError,
+  onRetryCategories,
   onSubmit,
   onCancel,
   isSubmitting,
@@ -136,44 +140,65 @@ export function ProductForm({
               </div>
 
               {/*  Category */}
-              <div className="space-y-1">
-                <Label htmlFor="product-category" className="text-slate-700">
-                  Category <span className="text-red-500">*</span>
-                </Label>
-                <select
-                  id="product-category"
-                  aria-invalid={Boolean(errors.category)}
-                  aria-describedby={
-                    errors.category ? 'product-category-error' : undefined
-                  }
-                  disabled={isSubmitting || isLoadingCategories}
-                  className={cn(
-                    'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-sm text-slate-900 shadow-xs transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600',
-                    'disabled:cursor-not-allowed disabled:opacity-50',
-                    errors.category && 'border-red-500 focus-visible:ring-red-500'
-                  )}
-                  {...register('category')}
-                >
-                  <option value="">
-                    {isLoadingCategories ? 'Loading categories...' : 'Select a category'}
-                  </option>
-                  {categories.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.category && (
-                  <p
-                    id="product-category-error"
-                    className="text-xs font-medium text-red-600"
-                  >
-                    {errors.category.message}
-                  </p>
-                )}
-              </div>
+              <div className="space-y-1.5">
+  <label
+    htmlFor="product-category"
+    className="text-sm font-medium text-slate-700"
+  >
+    Category <span className="text-red-500">*</span>
+  </label>
 
+  {isCategoriesError ? (
+    <div
+      role="alert"
+      className="flex h-9 items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 text-xs text-red-700"
+    >
+      <span className="flex items-center gap-1.5">
+        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>Failed to load categories</span>
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onRetryCategories}
+        disabled={isSubmitting}
+        className="h-7 gap-1 px-2 text-xs font-medium text-red-700 hover:bg-red-100 hover:text-red-800"
+      >
+        <RotateCw className="h-3 w-3" aria-hidden="true" />
+        <span>Retry</span>
+      </Button>
+    </div>
+  ) : (
+    <select
+      id="product-category"
+      disabled={isLoadingCategories || isSubmitting}
+      aria-invalid={Boolean(errors.category)}
+      aria-describedby={errors.category ? 'product-category-error' : undefined}
+      className={cn(
+        'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700 shadow-2xs transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600',
+        'disabled:cursor-not-allowed disabled:opacity-50'
+      )}
+      {...register('category')}
+    >
+      <option value="">
+        {isLoadingCategories ? 'Loading categories...' : 'Select a category'}
+      </option>
+      {categories.map((category) => (
+        <option key={category.slug} value={category.slug}>
+          {category.name}
+        </option>
+      ))}
+    </select>
+  )}
+
+  {errors.category && (
+    <p id="product-category-error" className="text-xs text-red-600">
+      {errors.category.message}
+    </p>
+  )}
+</div>
               {/*   Brand */}
               <div className="space-y-1">
                 <Label htmlFor="product-brand" className="text-slate-700">

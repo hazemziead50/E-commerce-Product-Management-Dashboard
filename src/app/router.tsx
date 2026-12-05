@@ -2,6 +2,7 @@ import { createBrowserRouter,Navigate } from "react-router";
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { CreateProductPage } from '@/features/products/pages/CreateProductPage';
 import { ProductsListPage } from '@/features/products/pages/ProductsListPage';
+import { NotFoundPage } from "@/components/layout/NotFoundPage";
 
 export const router = createBrowserRouter([
   {
@@ -31,11 +32,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '*',
-        element: (
-          <div className="py-20 text-center">
-            <h1 className="text-2xl font-bold">404 - الصفحة غير موجودة</h1>
-          </div>
-        ),
+        element: <NotFoundPage/>
       },
     ],
   },

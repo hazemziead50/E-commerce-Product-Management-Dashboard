@@ -1,5 +1,5 @@
 
-import { Filter, Search, X } from 'lucide-react';
+import { AlertCircle, Filter, RotateCw, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,8 @@ interface ProductsFiltersBarProps {
   onCategoryChange: (slug: string) => void;
   categories: readonly ProductCategoryOption[];
   isLoadingCategories: boolean;
+  isCategoriesError: boolean;
+  onRetryCategories: () => void;
   activeMode: ProductsFilterMode;
   onClearFilters: () => void;
 }
@@ -26,6 +28,8 @@ export function ProductsFiltersBar({
   onCategoryChange,
   categories,
   isLoadingCategories,
+  isCategoriesError,
+  onRetryCategories,
   activeMode,
   onClearFilters,
 }: ProductsFiltersBarProps) {
@@ -60,19 +64,44 @@ export function ProductsFiltersBar({
             className="pl-9 pr-9 bg-white border-slate-200 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchInput.length > 0 && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => onSearchChange('')}
               aria-label="Clear search text"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="absolute right-1.5 top-1/2 h-7 w-7 -translate-y-1/2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             >
               <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Filter list by category*/}
-        <div className="w-full sm:w-56">
+        <div className={cn('w-full', isCategoriesError ? 'sm:w-auto' : 'sm:w-56')}>
+
+          {isCategoriesError ? (
+            <div
+              role="alert"
+              className="flex h-9 items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 text-xs text-red-700"
+            >
+              <span className="flex items-center gap-1.5">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Failed to load categories</span>
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRetryCategories}
+                className="h-7 gap-1 px-2 text-xs font-medium text-red-700 hover:bg-red-100 hover:text-red-800"
+              >
+                <RotateCw className="h-3 w-3" aria-hidden="true" />
+                <span>Retry</span>
+              </Button>
+            </div>
+          ) :(
+            <>
           <label htmlFor="products-category-filter" className="sr-only">
             Filter by category
           </label>
@@ -96,6 +125,8 @@ export function ProductsFiltersBar({
               </option>
             ))}
           </select>
+          </>
+          )}
         </div>
       </div>
 

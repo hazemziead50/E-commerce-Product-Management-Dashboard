@@ -2,13 +2,19 @@
 import { useState } from 'react';
 import { ImageOff, Pencil, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { ProductAvailabilityBadge } from './ProductAvailabilityBadge';
 import { cn } from '@/lib/utils';
 import type { Product } from '../api/products.api.types';
-import {
-  formatProductPrice,
-  getProductAvailabilityStatus,
-  getStatusBadgeClasses,
-} from '../utils/product.formatters';
+import {formatProductPrice,} from '../utils/product.formatters';
 
 interface ProductsTableProps {
   products: readonly Product[];
@@ -51,51 +57,48 @@ export function ProductsTable({
         isFetching && 'opacity-70'
       )}
     >
-      <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-700">
-            <th scope="col" className="py-3.5 pl-4 pr-3 sm:pl-5">
+      <Table className="min-w-[780px]">
+        <TableHeader className="bg-slate-50/80">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Product
-            </th>
-            <th scope="col" className="px-3 py-3.5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Category
-            </th>
-            <th scope="col" className="px-3 py-3.5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Price
-            </th>
-            <th scope="col" className="px-3 py-3.5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Stock
-            </th>
-            <th scope="col" className="px-3 py-3.5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Rating
-            </th>
-            <th scope="col" className="px-3 py-3.5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Status
-            </th>
-            <th scope="col" className="py-3.5 pl-3 pr-4 text-right sm:pr-5">
+            </TableHead>
+            <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
               Actions
-            </th>
-          </tr>
-        </thead>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
 
-        <tbody className="divide-y divide-slate-200 bg-white">
+        <TableBody>
           {products.map((product) => {
-            const status = getProductAvailabilityStatus(product);
+          
 
             return (
-              <tr
-                key={product.id}
-                className="transition-colors hover:bg-slate-50/70"
-              >
-                {/* Thumbnail & Title */}
-                <td className="py-3.5 pl-4 pr-3 sm:pl-5">
+              <TableRow key={product.id} className="hover:bg-slate-50/70">
+                <TableCell className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <ProductThumbnail
+                      key={product.thumbnail}
                       src={product.thumbnail}
                       alt={product.title}
                     />
-                    <div className="min-w-0 max-w-xs">
-                      <p className="truncate font-semibold text-slate-900">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-slate-900">
                         {product.title}
                       </p>
                       {product.brand && (
@@ -105,69 +108,58 @@ export function ProductsTable({
                       )}
                     </div>
                   </div>
-                </td>
+                </TableCell>
 
-                {/* Category */}
-                <td className="whitespace-nowrap px-3 py-3.5">
-                  <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100/80 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
-                    {product.category.replace(/-/g, ' ')}
-                  </span>
-                </td>
+                <TableCell className="px-4 py-3">
+                  <Badge
+                    variant="outline"
+                    className="border-slate-200 bg-slate-50 font-medium capitalize text-slate-700"
+                  >
+                    {product.category}
+                  </Badge>
+                </TableCell>
 
-                {/* Pricing*/}
-                <td className="whitespace-nowrap px-3 py-3.5 font-semibold text-slate-900">
+                <TableCell className="px-4 py-3 font-medium text-slate-900">
                   {formatProductPrice(product.price)}
-                </td>
+                </TableCell>
 
-                {/* Stock */}
-                <td className="whitespace-nowrap px-3 py-3.5 text-slate-700">
+                <TableCell className="px-4 py-3 text-slate-600">
                   {product.stock}
-                </td>
+                </TableCell>
 
-                {/* Rating */}
-                <td className="whitespace-nowrap px-3 py-3.5">
-                  <div className="inline-flex items-center gap-1.5">
+                <TableCell className="px-4 py-3">
+                  <div className="inline-flex items-center gap-1 text-slate-700">
                     <Star
-                      className="h-4 w-4 fill-amber-400 text-amber-400"
+                      className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
                       aria-hidden="true"
                     />
-                    <span className="font-medium text-slate-700">
-                      {product.rating.toFixed(1)}
-                    </span>
+                    <span>{product.rating.toFixed(1)}</span>
                   </div>
-                </td>
+                </TableCell>
 
-                {/*  Availability Status   */}
-                <td className="whitespace-nowrap px-3 py-3.5">
-                  <span
-                    className={cn(
-                      'inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium',
-                      getStatusBadgeClasses(status)
-                    )}
-                  >
-                    {status}
-                  </span>
-                </td>
+                <TableCell className="px-4 py-3">
+                  <ProductAvailabilityBadge status={product.availabilityStatus} />
+                </TableCell>
 
-                {/* Edit product button */}
-                <td className="whitespace-nowrap py-3.5 pl-3 pr-4 text-right sm:pr-5">
+                <TableCell className="px-4 py-3 text-right">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     disabled
-                    title="Edit & Delete actions will be added in Phase 2"
-                    className="h-8 gap-1.5 border-slate-200 text-xs text-slate-600"
+                    title="Edit product (Available in Phase 2)"
+                    aria-label={`Edit ${product.title} (Available in Phase 2)`}
+                    className="h-8 gap-1.5 text-slate-500"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
                   </Button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

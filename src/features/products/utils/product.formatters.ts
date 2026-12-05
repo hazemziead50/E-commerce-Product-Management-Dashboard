@@ -1,5 +1,4 @@
 import { PRODUCT_FALLBACKS } from '@/config/constants';
-import type { Product } from '../api/products.api.types';
 
 const usdFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -13,10 +12,10 @@ export function formatProductPrice(price: number): string {
   return usdFormatter.format(price);
 }
 
-export function getProductAvailabilityStatus(product: Product): string {
-  const status = product.availabilityStatus?.trim();
-  return status && status.length > 0
-    ? status
+export function getProductAvailabilityStatus(status?: string): string {
+  const trimmed = status?.trim();
+  return trimmed && trimmed.length > 0
+    ? trimmed
     : PRODUCT_FALLBACKS.AVAILABILITY_STATUS;
 }
 

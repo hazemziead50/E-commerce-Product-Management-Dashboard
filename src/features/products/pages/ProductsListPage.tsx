@@ -68,6 +68,8 @@ export function ProductsListPage() {
   const {
     data: categories = [],
     isLoading: isLoadingCategories,
+    isError: isCategoriesError,
+    refetch: refetchCategories,
   } = useProductCategoriesQuery();
 
   // Search change
@@ -134,6 +136,10 @@ export function ProductsListPage() {
           onCategoryChange={handleCategoryChange}
           categories={categories}
           isLoadingCategories={isLoadingCategories}
+          isCategoriesError={isCategoriesError}
+          onRetryCategories={() => {
+            void refetchCategories();
+          }}
           activeMode={filterMode}
           onClearFilters={handleClearFilters}
         />
