@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
-import { ImageOff, Pencil, Star } from 'lucide-react';
+import {Link}from 'react-router-dom'
+import { ImageOff,  Pencil, Star, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -19,6 +20,7 @@ import {formatProductPrice,} from '../utils/product.formatters';
 interface ProductsTableProps {
   products: readonly Product[];
   isFetching?: boolean;
+  onDeleteClick:(product:Product)=> void
 }
 
 function ProductThumbnail({ src, alt }: { src: string; alt: string }) {
@@ -49,6 +51,7 @@ function ProductThumbnail({ src, alt }: { src: string; alt: string }) {
 export function ProductsTable({
   products,
   isFetching = false,
+  onDeleteClick,
 }: ProductsTableProps) {
   return (
     <div
@@ -78,7 +81,7 @@ export function ProductsTable({
             <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Status
             </TableHead>
-            <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <TableHead className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">
               Actions
             </TableHead>
           </TableRow>
@@ -142,18 +145,34 @@ export function ProductsTable({
                 </TableCell>
 
                 <TableCell className="px-4 py-3 text-right">
+                 <div className="inline-flex items-center justify-end gap-1">
                   <Button
-                    type="button"
                     variant="ghost"
                     size="sm"
-                    disabled
-                    title="Edit product (Available in Phase 2)"
-                    aria-label={`Edit ${product.title} (Available in Phase 2)`}
-                    className="h-8 gap-1.5 text-slate-500"
+                    className="h-8 gap-1.5 px-2.5 border-black-100 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                    render={
+                      <Link
+                        to={`/products/${product.id}/edit`}
+                        aria-label={`Edit ${product.title}`}
+                      />
+                    }
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
-                  </Button>
+                </Button>
+               
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onDeleteClick(product)}
+                    aria-label={`Delete ${product.title}`}
+                    className="h-8 gap-1.5 px-2.5 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Delete</span>
+                </Button>
+                </div>
                 </TableCell>
               </TableRow>
             );

@@ -13,6 +13,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Button } from '@/components/ui/button';
 import type {
   GetProductsParams,
+  Product,
   ProductsFilterMode,
 } from '../api/products.api.types';
 import { ProductsFiltersBar } from '../components/ProductsFiltersBar';
@@ -20,8 +21,13 @@ import { ProductsPagination } from '../components/ProductsPagination';
 import { ProductsTable } from '../components/ProductsTable';
 import { useProductCategoriesQuery } from '../hooks/useProductCategoriesQuery';
 import { useProductsQuery } from '../hooks/useProductsQuery';
+import { CheckCircle2, X } from 'lucide-react';
+import { DeleteProductDialog } from '../components/DeleteProductDialog';
+import { useDeleteProductMutation } from '../hooks/useDeleteProductMutation';
 
 export function ProductsListPage() {
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  const deleteMutation = useDeleteProductMutation();
   const [page, setPage] = useState<number>(PAGINATION_CONFIG.DEFAULT_PAGE);
   const [pageSize, setPageSize] = useState<number>(
     PAGINATION_CONFIG.DEFAULT_PAGE_SIZE
@@ -33,6 +39,33 @@ export function ProductsListPage() {
     searchInput.trim(),
     SEARCH_CONFIG.DEBOUNCE_DELAY_MS
   );
+
+  const handleOpenDeleteDialog = (product: Product) => {
+    deleteMutation.reset();
+    setProductToDelete(product);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    if (!deleteMutation.isPending) {
+      setProductToDelete(null);
+    }
+  };
+
+  const handleConfirmDelete = async (productId: number) => {
+    try {
+      await deleteMutation.mutateAsync(productId);
+      setProductToDelete(null);
+    } catch {
+      return
+    }
+  };
+
+  const deleteErrorMessage =
+  deleteMutation.error instanceof Error
+    ? deleteMutation.error.message
+    : deleteMutation.isError
+      ? 'Failed to delete the product. Please try again.'
+      : null;
 
   // Mutually Exclusive
   //When depende changencies only recreate this object in memory (useMemo)
@@ -106,6 +139,53 @@ export function ProductsListPage() {
   const total = productsResponse?.total ?? 0;
 
   return (
+    <>
+
+      {deleteMutation.isSuccess && deleteMutation.data && (
+      <div
+        role="status"
+        className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-950"
+      >
+        <div className="flex items-start gap-2.5">
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+            aria-hidden="true"
+          />
+          <div className="text-xs">
+            <p className="text-sm font-semibold">
+              Product &ldquo;{deleteMutation.data.title}&rdquo; deleted (Simulated)
+            </p>
+            <p className="mt-0.5 text-emerald-800">
+              Simulation Notice: DummyJSON simulates deletion and does not remove the
+              record from its server database on refetch.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => deleteMutation.reset()}
+          aria-label="Dismiss delete notification"
+          className="rounded p-1 text-emerald-700 hover:bg-emerald-100"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    )}
+
+   
+    <DeleteProductDialog
+      product={productToDelete}
+      isDeleting={deleteMutation.isPending}
+      errorMessage={deleteErrorMessage}
+      onClose={handleCloseDeleteDialog}
+      onConfirm={(id) => {
+        void handleConfirmDelete(id);
+      }}
+    />
+    
+    
+
+
     <div className="w-full space-y-5">
       
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -226,7 +306,11 @@ export function ProductsListPage() {
         {/* Table + Pagination */}
         {!isLoading && !isError && products.length > 0 && (
           <>
-            <ProductsTable products={products} isFetching={isFetching} />
+            <ProductsTable 
+              products={products} 
+              isFetching={isFetching} 
+              onDeleteClick={handleOpenDeleteDialog}
+              />
             <ProductsPagination
               page={page}
               pageSize={pageSize}
@@ -238,5 +322,6 @@ export function ProductsListPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

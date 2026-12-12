@@ -1,4 +1,4 @@
-import type { CreateProductPayload, Product } from "../api/products.api.types";
+import type { CreateProductPayload, Product, ProductVariant, UpdateProductPayload } from "../api/products.api.types";
 import type { ProductFormInput, ProductFormValues } from "./product.form.types";
 
 // Form for creat a new product
@@ -19,7 +19,9 @@ export function mapFormValuesToCreatePayload(
     }
 
 // Form when we need edite a product
-export function mapProductToFormValues(product: Product): ProductFormInput {
+export function mapProductToFormValues(product: Product,
+  variants: readonly ProductVariant[] = []
+): ProductFormInput {
   return {
     title: product.title,
     description: product.description,
@@ -31,5 +33,31 @@ export function mapProductToFormValues(product: Product): ProductFormInput {
     sku: product.sku ?? '',
     thumbnail: product.thumbnail,
     additionalImages: product.images.map((url) => ({ url })),
+    variants: variants.map((variant) => ({
+      variantId: variant.id,
+      name: variant.name,
+      sku: variant.sku,
+      price: String(variant.price),
+      stock: String(variant.stock),
+    })),
   };
+}
+
+export function mapFormValuesToUpdatePayload(
+  values: ProductFormValues
+): UpdateProductPayload {
+  return mapFormValuesToCreatePayload(values);
+}
+
+
+export function mapFormValuesToProductVariants(
+  values: ProductFormValues
+): ProductVariant[] {
+  return values.variants.map((variant) => ({
+    id: variant.variantId || crypto.randomUUID(),
+    name: variant.name,
+    sku: variant.sku,
+    price: variant.price,
+    stock: variant.stock,
+  }));
 }

@@ -3,6 +3,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { CreateProductPage } from '@/features/products/pages/CreateProductPage';
 import { ProductsListPage } from '@/features/products/pages/ProductsListPage';
 import { NotFoundPage } from "@/components/layout/NotFoundPage";
+import { EditProductPage } from "@/features/products/pages/EditProductPage";
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
             Categories Management Workspace (Phase 3)
           </div>
         ),
+      },
+      {
+        path: 'products/:id/edit',
+        element: <EditProductPage />,
       },
       {
         path: '*',
