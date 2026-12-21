@@ -59,3 +59,13 @@ export interface DeleteProductResponse extends Product {
   readonly isDeleted: boolean;
   readonly deletedOn: string;
 }
+
+/* A special interface addition, isolated from dummyjson*/
+export interface ProductVariant {
+  readonly id: string;
+  readonly name: string;
+  readonly sku: string;
+  readonly price: number;
+  readonly stock: number;
+}
+

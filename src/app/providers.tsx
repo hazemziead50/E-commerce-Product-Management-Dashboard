@@ -12,7 +12,10 @@ export function AppProviders({children}:AppProvidersProps) {
                     refetchOnWindowFocus:false,
                     retry:1,
                     networkMode: 'always', 
-                }
+                },
+                mutations: {
+                    networkMode: 'always',
+                },
             }
         })
     )

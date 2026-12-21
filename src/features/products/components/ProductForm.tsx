@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, ImagePlus, Loader2, RotateCw, Trash2 } from 'lucide-react';
+import { AlertCircle,Layers, ImagePlus, Loader2, RotateCw, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -52,9 +52,24 @@ export function ProductForm({
     defaultValues,
   });
 
-  const { fields, append, remove } = useFieldArray({
+  // 1. Additional image link array
+  const {
+    fields: imageFields,
+    append: appendImage,
+    remove: removeImage,
+  } = useFieldArray({
     control,
     name: 'additionalImages',
+  });
+
+  // 2. Product Variables Matrix 
+ const {
+    fields: variantFields,
+    append: appendVariant,
+    remove: removeVariant,
+  } = useFieldArray({
+    control,
+    name: 'variants',
   });
 
   const previousResetKeyRef = useRef<string | number>(resetKey);
@@ -141,64 +156,64 @@ export function ProductForm({
 
               {/*  Category */}
               <div className="space-y-1.5">
-  <label
-    htmlFor="product-category"
-    className="text-sm font-medium text-slate-700"
-  >
-    Category <span className="text-red-500">*</span>
-  </label>
+                <label
+                  htmlFor="product-category"
+                  className="text-sm font-medium text-slate-700"
+                >
+                  Category <span className="text-red-500">*</span>
+                </label>
 
-  {isCategoriesError ? (
-    <div
-      role="alert"
-      className="flex h-9 items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 text-xs text-red-700"
-    >
-      <span className="flex items-center gap-1.5">
-        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Failed to load categories</span>
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onRetryCategories}
-        disabled={isSubmitting}
-        className="h-7 gap-1 px-2 text-xs font-medium text-red-700 hover:bg-red-100 hover:text-red-800"
-      >
-        <RotateCw className="h-3 w-3" aria-hidden="true" />
-        <span>Retry</span>
-      </Button>
-    </div>
-  ) : (
-    <select
-      id="product-category"
-      disabled={isLoadingCategories || isSubmitting}
-      aria-invalid={Boolean(errors.category)}
-      aria-describedby={errors.category ? 'product-category-error' : undefined}
-      className={cn(
-        'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700 shadow-2xs transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600',
-        'disabled:cursor-not-allowed disabled:opacity-50'
-      )}
-      {...register('category')}
-    >
-      <option value="">
-        {isLoadingCategories ? 'Loading categories...' : 'Select a category'}
-      </option>
-      {categories.map((category) => (
-        <option key={category.slug} value={category.slug}>
-          {category.name}
-        </option>
-      ))}
-    </select>
-  )}
+                {isCategoriesError ? (
+                  <div
+                    role="alert"
+                    className="flex h-9 items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 px-3 text-xs text-red-700"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Failed to load categories</span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={onRetryCategories}
+                      disabled={isSubmitting}
+                      className="h-7 gap-1 px-2 text-xs font-medium text-red-700 hover:bg-red-100 hover:text-red-800"
+                    >
+                      <RotateCw className="h-3 w-3" aria-hidden="true" />
+                      <span>Retry</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <select
+                    id="product-category"
+                    disabled={isLoadingCategories || isSubmitting}
+                    aria-invalid={Boolean(errors.category)}
+                    aria-describedby={errors.category ? 'product-category-error' : undefined}
+                    className={cn(
+                      'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700 shadow-2xs transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:border-blue-600',
+                      'disabled:cursor-not-allowed disabled:opacity-50'
+                    )}
+                    {...register('category')}
+                  >
+                    <option value="">
+                      {isLoadingCategories ? 'Loading categories...' : 'Select a category'}
+                    </option>
+                    {categories.map((category) => (
+                      <option key={category.slug} value={category.slug}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
 
-  {errors.category && (
-    <p id="product-category-error" className="text-xs text-red-600">
-      {errors.category.message}
-    </p>
-  )}
-</div>
+                {errors.category && (
+                  <p id="product-category-error" className="text-xs text-red-600">
+                    {errors.category.message}
+                  </p>
+                )}
+              </div>
               {/*   Brand */}
               <div className="space-y-1">
                 <Label htmlFor="product-brand" className="text-slate-700">
@@ -273,7 +288,7 @@ export function ProductForm({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => append({ url: '' })}
+                    onClick={() => appendImage({ url: '' })}
                     disabled={isSubmitting}
                     className="h-8 gap-1.5 border-slate-200 text-xs text-slate-700 hover:bg-slate-50"
                   >
@@ -282,14 +297,14 @@ export function ProductForm({
                   </Button>
                 </div>
 
-                {fields.length === 0 ? (
+                {imageFields.length === 0 ? (
                   <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-3 py-2 text-center text-xs text-slate-500">
                     No additional images added. Click &ldquo;Add Image URL&rdquo; to attach
                     gallery images.
                   </p>
                 ) : (
                   <div className="max-h-36 space-y-2 overflow-y-auto pr-1">
-                    {fields.map((field, index) => {
+                    {imageFields.map((field, index) => {
                       const rowError = errors.additionalImages?.[index]?.url;
 
                       return (
@@ -321,7 +336,7 @@ export function ProductForm({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              onClick={() => remove(index)}
+                              onClick={() => removeImage(index)}
                               disabled={isSubmitting}
                               aria-label={`Remove additional image ${index + 1}`}
                               className="h-9 w-9 shrink-0 text-slate-500 hover:bg-red-50 hover:text-red-600"
@@ -479,6 +494,171 @@ export function ProductForm({
                 )}
               </div>
             </div>
+          </section>
+
+
+          {/*  Product Variants */}
+          <section className="lg:grid-cols-12 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6 space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Product Variants
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Define size, color, or configuration options with unique SKUs.
+                  Saved locally in your browser separately from DummyJSON.
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isSubmitting}
+                onClick={() =>
+                  appendVariant({
+                    variantId: '',
+                    name: '',
+                    sku: '',
+                    price: '',
+                    stock: '',
+                  })
+                }
+                className="h-8 gap-1.5 self-start border-slate-200 text-xs text-slate-700 sm:self-auto"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add Variant</span>
+              </Button>
+            </div>
+
+            {variantFields.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-4 text-center text-xs text-slate-500">
+                No variants configured for this product. Click &ldquo;Add
+                Variant&rdquo; to create options with distinct SKUs and pricing.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {variantFields.map((field, index) => {
+                  const variantErrors = errors.variants?.[index];
+
+                  return (
+                    <div
+                      key={field.id}
+                      className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          Variant #{index + 1}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isSubmitting}
+                          onClick={() => removeVariant(index)}
+                          aria-label={`Remove variant ${index + 1}`}
+                          className="h-7 gap-1 px-2 text-xs text-slate-500 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Remove</span>
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {/* Variant Name */}
+                        <div className="space-y-1">
+                          <Label htmlFor={`variant-name-${field.id}`} className="text-xs">
+                            Name <span className="text-red-500">*</span>
+                          </Label>
+                          <Input
+                            id={`variant-name-${field.id}`}
+                            type="text"
+                            placeholder="e.g., Midnight Black / 128GB"
+                            aria-invalid={Boolean(variantErrors?.name)}
+                            disabled={isSubmitting}
+                            className="bg-white"
+                            {...register(`variants.${index}.name`)}
+                          />
+                          {variantErrors?.name && (
+                            <p className="text-xs text-red-600">
+                              {variantErrors.name.message}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Variant SKU */}
+                        <div className="space-y-1">
+                          <Label htmlFor={`variant-sku-${field.id}`} className="text-xs">
+                            SKU <span className="text-red-500">*</span>
+                          </Label>
+                          <Input
+                            id={`variant-sku-${field.id}`}
+                            type="text"
+                            placeholder="e.g., SKU-BLK-128"
+                            aria-invalid={Boolean(variantErrors?.sku)}
+                            disabled={isSubmitting}
+                            className="bg-white"
+                            {...register(`variants.${index}.sku`)}
+                          />
+                          {variantErrors?.sku && (
+                            <p className="text-xs text-red-600">
+                              {variantErrors.sku.message}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Variant Price */}
+                        <div className="space-y-1">
+                          <Label htmlFor={`variant-price-${field.id}`} className="text-xs">
+                            Price (USD) <span className="text-red-500">*</span>
+                          </Label>
+                          <Input
+                            id={`variant-price-${field.id}`}
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0.00"
+                            aria-invalid={Boolean(variantErrors?.price)}
+                            disabled={isSubmitting}
+                            className="bg-white"
+                            {...register(`variants.${index}.price`)}
+                          />
+                          {variantErrors?.price && (
+                            <p className="text-xs text-red-600">
+                              {variantErrors.price.message}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Variant Stock */}
+                        <div className="space-y-1">
+                          <Label htmlFor={`variant-stock-${field.id}`} className="text-xs">
+                            Stock <span className="text-red-500">*</span>
+                          </Label>
+                          <Input
+                            id={`variant-stock-${field.id}`}
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="0"
+                            aria-invalid={Boolean(variantErrors?.stock)}
+                            disabled={isSubmitting}
+                            className="bg-white"
+                            {...register(`variants.${index}.stock`)}
+                          />
+                          {variantErrors?.stock && (
+                            <p className="text-xs text-red-600">
+                              {variantErrors.stock.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           {/*    Actions */}

@@ -6,11 +6,18 @@ import type {
   Product,
   ProductCategoryOption,
   ProductsListResponse,
+  DeleteProductResponse,
+  UpdateProductPayload,
 } from './products.api.types';
 
 async function handleApiResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    let errorMessage = `Request failed with status ${response.status}`;
+    const fallbackMessage =
+      response.status === 404
+        ? 'Product not found'
+        : `Request failed with status ${response.status}`;
+
+    let errorMessage = fallbackMessage;
 
     try {
       const errorData: unknown = await response.json();
@@ -23,8 +30,10 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
         errorMessage = errorData.message;
       }
     } catch {
-      throw new Error(errorMessage);
+      errorMessage = fallbackMessage;
     }
+
+    throw new Error(errorMessage);
   }
 
   return (await response.json()) as T;
@@ -89,4 +98,31 @@ export async function createProduct(
   });
 
   return handleApiResponse<Product>(response);
+}
+
+export async function getProductById(id: number): Promise<Product>{
+  const response = await fetch(`${API_CONFIG.BASE_URL}/products/${id}`);
+  return handleApiResponse<Product>(response);
+
+}
+
+export async function updateProduct(
+  id :number,
+  payload : UpdateProductPayload
+): Promise <Product> {
+  const response = await fetch(`${API_CONFIG.BASE_URL}/products/${id}`,{
+    method: 'PATCH',
+    headers:{
+      'Content-Type': 'application/json',
+    },
+    body:JSON.stringify(payload),
+  });
+  return handleApiResponse<Product>(response);
+}
+
+export async function deleteProduct(id :number): Promise<DeleteProductResponse>{
+  const response = await fetch(`${API_CONFIG.BASE_URL}/products/${id}`,{
+    method:'DELETE',
+  });
+  return handleApiResponse<DeleteProductResponse>(response);
 }

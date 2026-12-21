@@ -12,4 +12,5 @@ export const DEFAULT_PRODUCT_FORM_VALUES: ProductFormInput = {
   sku: '',
   thumbnail: '',
   additionalImages: [],
+  variants: [],
 };
