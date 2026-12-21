@@ -1,51 +1,57 @@
-# E-commerce Product Management Dashboard — Phase 2
+# Category Management (Phase 3)
 
-> **Current Scope (Phase 2 — `feat/product-edit-advanced-forms`):** Editing existing products, deleting products with a confirmation dialog, and managing dynamic product variants (`useFieldArray`) with runtime validation and local persistence.
+A dedicated Category Management workspace for an e-commerce admin dashboard, built with React, TypeScript, and TanStack Query, using an asynchronous local mock service persisted in localStorage.
+
+Branch: feat/category-management
+
+---
+
+## Features
+
+- Categories Table (/categories): Displays each category's image, name, slug badge, description, and edit/delete actions with fallback handling for broken images.
+- UI States: Supports loading, error with retry, and empty states.
+- Reusable Add/Edit Dialog & Zod Schema: Uses a single dialog (CategoryFormDialog) and a single Zod schema factory (createCategorySchema) for both creating and editing categories.
+  - Automatically populates form fields with the selected category when editing.
+  - Resets form fields and errors when opening in create mode.
+  - Displays inline validation errors below each field with accessible attributes (aria-invalid, aria-describedby).
+- Validation Rules:
+  - name, slug, description, and image URL are all required.
+  - slug must be lowercase words separated by single hyphens (^[a-z0-9]+(?:-[a-z0-9]+)*$).
+  - slug must be unique across all local categories, excluding the record currently being edited.
+  - image must be a valid HTTP or HTTPS URL.
+- Async Local Mock CRUD & Confirmation:
+  - Implements list, create, update, and delete via an asynchronous mock service with simulated latency and stable IDs (crypto.randomUUID() with fallback).
+  - Prompts for confirmation (DeleteCategoryDialog) before deleting a category.
+  - Uses TanStack Query hooks with isolated local category cache keys (['local-categories']) and invalidates queries after every successful mutation.
 
 ---
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript (Strict Mode)
-- **Server State & Caching:** TanStack Query (`@tanstack/react-query`)
-- **Routing:** React Router (`react-router-dom`)
-- **Forms & Runtime Validation:** React Hook Form + Zod (`@hookform/resolvers`)
-- **Styling & UI Components:** Tailwind CSS + shadcn/ui + Lucide Icons
+- Framework: React + TypeScript (Strict Mode)
+- Server State & Caching: TanStack Query (@tanstack/react-query)
+- Forms & Runtime Validation: React Hook Form + Zod (@hookform/resolvers)
+- Styling & UI Components: Tailwind CSS + shadcn/ui + Lucide Icons
 
 ---
 
 ## Prerequisites
 
-- **Node.js:** v18.0.0 or higher
-- **Package Manager:** npm (v9+) or pnpm
+- Node.js: v18.0.0 or higher
+- Package Manager: npm (v9+) or pnpm
 
 ---
 
 ## Getting Started
 
-1. **Clone the repository and switch to the Phase 2 branch:**
-   ```bash
-   git clone <repository-url>
-   cd E-commerce-Product-Management-Dashboard
-   git checkout feat/product-edit-advanced-forms
-   ```
+1. Switch to the Phase 3 branch:
+   git checkout feat/category-management
 
-2. **Install dependencies:**
-   ```bash
+2. Install dependencies:
    npm install
-   ```
 
-3. **Configure environment variables (Optional):**
-   Create a `.env` file in the project root:
-   ```env
-   VITE_API_BASE_URL=https://dummyjson.com
-   ```
-   *(Defaults to `https://dummyjson.com` in `src/config/constants.ts` if omitted.)*
-
-4. **Start the development server:**
-   ```bash
+3. Start the development server:
    npm run dev
-   ```
 
 ---
 
@@ -53,66 +59,49 @@
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Starts the Vite local development server |
-| `npm run type-check` | Runs strict TypeScript compiler checks (`tsc -b --noEmit`) |
-| `npm run lint` | Runs ESLint across the codebase |
-| `npm run build` | Type-checks and builds the production bundle |
+| npm run dev | Starts the Vite local development server |
+| npm run type-check | Runs strict TypeScript compiler checks |
+| npm run lint | Runs ESLint across the codebase |
+| npm run build | Builds the production bundle |
 
 ---
 
-## Phase 2 Features & Implementation Details
+## Phase 3 Architecture
 
-1. **Edit Product Workflow (`/products/:id/edit`):**
-   - Fetches single product details via `GET /products/{id}` using `useProductQuery`.
-   - Guards against invalid route IDs (e.g., `/products/abc/edit`), loading states, network failures with retry, and missing/404 products before rendering the form.
-   - Reuses `<ProductForm />`, populates initial fields via `reset()` on initial load or route `id` change, and preserves unsaved user edits during background refetches.
-   - Submits updates via `PATCH /products/{id}` (`useUpdateProductMutation`) and invalidates both product list and detail queries upon success.
-
-2. **Product Variants (`useFieldArray` & Zod Validation):**
-   - Dynamic repeatable variant rows (`name`, `sku`, `price`, `stock`) keyed by React Hook Form's stable `field.id`.
-   - Runtime validation enforces required variant names and SKUs, unique SKUs across all variants (and distinct from the main product SKU), positive prices (`> 0`), and non-negative integer stock (`>= 0`).
-   - Inline error messages are displayed directly beside the offending variant fields.
-
-3. **Delete Product Workflow (`DeleteProductDialog`):**
-   - Triggered from the Products table row action.
-   - Displays the target product's title, allows safe cancellation without firing a request, disables duplicate confirmations while pending, and executes `DELETE /products/{id}` via `useDeleteProductMutation`.
-
----
-
-## Phase 2 Architecture
-
-```text
-src/
-├── app/
-│   └── routes.tsx                         # Route registration for /products/:id/edit
-└── features/
-    └── products/
-        ├── api/
-        │   ├── products.api.ts            # getProductById, updateProduct (PATCH), deleteProduct (DELETE)
-        │   └── products.api.types.ts      # ProductVariant, UpdateProductPayload, DeleteProductResponse
-        ├── hooks/
-        │   ├── useProductQuery.ts         # Detail query with ID validation guard
-        │   ├── useUpdateProductMutation.ts
-        │   └── useDeleteProductMutation.ts
-        ├── schemas/
-        │   └── product.schema.ts          # productVariantSchema + superRefine unique SKU check
-        ├── forms/
-        │   ├── product.form.defaults.ts   # Default empty variants array
-        │   └── product.form.mappers.ts    # Maps API product + stored variants to/from form values
-        ├── components/
-        │   ├── ProductForm.tsx            # Extended with Product Variants section (useFieldArray)
-        │   ├── DeleteProductDialog.tsx    # Accessible confirmation modal for deletion
-        │   └── ProductsTable.tsx          # Enabled Edit link and Delete action button
-        ├── pages/
-        │   ├── EditProductPage.tsx        # Route guards, query states, and update submission
-        │   └── ProductsListPage.tsx       # Delete dialog state and simulated deletion feedback
-        └── utils/
-            └── productVariants.storage.ts # localStorage persistence helpers for product variants
-```
+src/features/categories/
+├── api/
+│   ├── category.api.types.ts       # LocalCategory & CRUD payload types
+│   └── categories.mock.service.ts  # Async localStorage mock service with seed data & stable IDs
+├── hooks/
+│   ├── category.keys.ts            # Isolated TanStack Query key factory (['local-categories'])
+│   ├── useLocalCategoriesQuery.ts  # List query hook
+│   └── useCategoryMutations.ts     # Create, update & delete mutations with cache invalidation
+├── schemas/
+│   └── category.schema.ts          # Reusable Zod schema factory (slug format, uniqueness, HTTP(S) URL)
+├── forms/
+│   └── category.form.types.ts      # Form input/output types, empty defaults & value mappers
+├── components/
+│   ├── CategoriesTable.tsx         # Categories table with image fallback & row actions
+│   ├── CategoryFormDialog.tsx      # Shared Add/Edit modal dialog using React Hook Form + Zod
+│   └── DeleteCategoryDialog.tsx    # Deletion confirmation dialog
+└── pages/
+    └── CategoriesPage.tsx          # Category management page (loading, error/retry, empty & feedback states)
 
 ---
 
-## API & Known Limitations (Phase 2)
+## Local Mock Service & Limitations
 
-- **Simulated Mutations (`PATCH` & `DELETE`):** DummyJSON simulates `PATCH /products/{id}` and `DELETE /products/{id}` responses without persisting changes to its server database. Refetching restores the original server record, and newly created IDs from Phase 1 cannot be fetched via `GET /products/{id}`. Use an existing product ID (e.g., `/products/1/edit`) to test editing and deletion. Clear simulation notices are displayed upon update and deletion.
-- **Separation & Local Persistence of Product Variants:** Product variants are an assignment-specific form extension outside the documented DummyJSON product schema. Variants are stripped from `PATCH` request payloads and persisted locally in `localStorage` under `ecommerce_admin_product_variants_{id}` so they survive page reloads, and are automatically cleaned up when a product is deleted.
+- Client-Side Persistence (localStorage): Because DummyJSON provides read-only category endpoints, Phase 3 uses an async local mock service (src/features/categories/api/categories.mock.service.ts) that seeds initial records on first load and persists all changes under STORAGE_KEYS.CATEGORIES (ecommerce_admin_categories).
+- Simulated Network Latency: Operations include a short delay (200ms) so loading, pending, and duplicate-submit prevention states can be verified.
+- Isolation from Product Data: Local category changes survive page reloads but are completely isolated from DummyJSON product data and product filtering.
+- Environment Variables: No additional environment variables are required for Phase 3.
+
+---
+
+## Acceptance Check
+
+1. Open /categories and create a new category with valid fields.
+2. Test validation errors with an invalid slug, a duplicate slug, or a non-HTTP(S) image URL.
+3. Edit an existing category (keeping its own slug should be allowed).
+4. Delete a category via the confirmation dialog.
+5. Reload the page (F5 / Ctrl+R) and verify that all local changes persist while DummyJSON product data remains unchanged.
